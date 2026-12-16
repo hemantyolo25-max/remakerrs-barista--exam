@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#153c32">
+<title>Remakerrs | Barista Online Examination</title>
+<style>
+:root{--green:#153c32;--green2:#1d604c;--bg:#f3f6f4;--ink:#17231f;--muted:#64736c;--line:#dce5df;--white:#fff;--gold:#e9b85b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:var(--green);color:white;padding:22px 18px 26px}header .brand{font-size:13px;letter-spacing:1.8px;font-weight:800;color:#cce2d6}header h1{font-size:23px;line-height:1.2;margin:9px 0 5px}header p{margin:0;color:#d4e5dc;font-size:14px}
+main{max-width:720px;margin:18px auto;padding:0 14px 40px}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 5px 20px #19382d0b;margin-bottom:14px}
+h2{font-size:18px;margin:0 0 14px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:13px;font-weight:700;color:#43534b}input{width:100%;padding:13px;border:1px solid #cbd8d0;border-radius:10px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.pill{background:#edf4ef;color:#28523e;border-radius:999px;padding:7px 10px;font-size:12px;font-weight:700}
+button{border:0;border-radius:11px;padding:13px 17px;font:inherit;font-weight:750;font-size:15px;cursor:pointer}.primary{background:var(--green);color:white}.secondary{background:#edf2ee;color:#294338}.danger{background:#fff0ed;color:#9a3428}.actions{display:flex;gap:10px;justify-content:space-between;margin-top:18px}.actions button{flex:1}
+.progressline{height:8px;background:#e7eee9;border-radius:99px;overflow:hidden;margin:12px 0 16px}.progressline span{display:block;height:100%;background:#2d8060;width:0;transition:width .2s}
+.qtop{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px;font-weight:700}.question{font-size:19px;line-height:1.4;font-weight:750;margin:16px 0}
+.option{display:flex;align-items:flex-start;gap:11px;border:1px solid var(--line);border-radius:12px;padding:13px;margin:9px 0;cursor:pointer;line-height:1.35}.option:has(input:checked){border-color:#367b5d;background:#eff7f1}.option input{width:18px;height:18px;margin:1px 0 0;accent-color:#246348;flex:0 0 auto}
+.hidden{display:none!important}.small{font-size:13px;color:var(--muted);line-height:1.5}.resultscore{font-size:42px;font-weight:850;color:var(--green);margin:4px 0}.pass{color:#18734d}.fail{color:#b04436}.reviewitem{border-top:1px solid var(--line);padding:13px 0}.correct{color:#18734d;font-weight:750}.wrong{color:#b04436;font-weight:750}
+footer{text-align:center;color:#75837b;font-size:12px;padding:18px}
+@media(max-width:520px){.fields{grid-template-columns:1fr}.field.full{grid-column:auto}header h1{font-size:21px}.panel{padding:15px}.question{font-size:18px}}
+</style>
+</head>
+<body>
+<header><div class="brand">REMAKERRS TRAINING CENTER</div><h1>Barista Online Examination</h1><p>Theory assessment · Mobile friendly</p></header>
+<main>
+<section id="intro" class="panel">
+<h2>Student details</h2>
+<div class="fields">
+<div class="field full"><label for="student">Student full name *</label><input id="student" autocomplete="name" placeholder="Enter your full name"></div>
+<div class="field"><label for="batch">Batch *</label><input id="batch" placeholder="e.g. Morning / 21 Dec"></div>
+<div class="field"><label for="date">Exam date</label><input id="date" type="date"></div>
+</div>
+<div class="meta"><span class="pill">20 questions</span><span class="pill">40 marks</span><span class="pill">2 marks each</span><span class="pill">Suggested time: 30 min</span></div>
+<p class="small">Choose one answer for every question. You can move back to change an answer. Your result will appear after you submit.</p>
+<button class="primary" style="width:100%;margin-top:10px" onclick="startExam()">Start examination</button>
+</section>
+
+<section id="exam" class="panel hidden">
+<div class="qtop"><span id="counter">Question 1 of 20</span><span id="answered">0 answered</span></div>
+<div class="progressline"><span id="bar"></span></div>
+<div class="question" id="qtext"></div>
+<div id="options"></div>
+<div class="actions"><button class="secondary" id="prev" onclick="move(-1)">Previous</button><button class="primary" id="next" onclick="move(1)">Next</button></div>
+<button class="danger" style="width:100%;margin-top:12px" onclick="submitExam()">Submit examination</button>
+</section>
+
+<section id="result" class="panel hidden">
+<h2>Examination result</h2>
+<div id="studentResult" class="small"></div>
+<div class="resultscore" id="score"></div>
+<div id="status" style="font-weight:800;font-size:18px"></div>
+<p id="resultNote" class="small"></p>
+<div class="meta"><span class="pill" id="correctPill"></span><span class="pill" id="wrongPill"></span><span class="pill" id="unansweredPill"></span></div>
+<div class="actions"><button class="secondary" onclick="window.print()">Print result</button><button class="primary" onclick="downloadResult()">Download result</button></div>
+</section>
+<section id="review" class="panel hidden"><h2>Answer review</h2><div id="reviewList"></div></section>
+<footer>Remakerrs Training Center · Barista Theory Assessment</footer>
+</main>
+<script>
+const questions = [
+{q:"What is coffee?",o:["A beverage prepared from roasted coffee beans","A tea leaf infusion","A cocoa-based drink","A flavoured milk drink"],a:0,e:"Coffee is brewed from roasted seeds (commonly called beans) of coffee cherries."},
+{q:"Which two coffee species are most commonly used commercially?",o:["Arabica and Robusta","Liberica and tea","Cocoa and Arabica","Robusta and barley"],a:0,e:"Arabica and Robusta are the two major commercial coffee species."},
+{q:"What is coffee processing?",o:["The method of removing fruit layers and preparing coffee seeds after harvesting","Grinding roasted coffee","Steaming milk","Packing espresso shots"],a:0,e:"Processing prepares coffee seeds after the cherries are harvested."},
+{q:"Which are three widely used coffee processing methods?",o:["Washed, natural and honey","Boiled, steamed and fried","Light, medium and dark","Espresso, latte and mocha"],a:0,e:"Washed, natural and honey are common processing methods."},
+{q:"What is coffee roasting?",o:["Heating green coffee beans to develop flavour, aroma and colour","Adding milk to coffee","Grinding coffee with water","Filtering brewed coffee"],a:0,e:"Roasting applies heat to green beans and develops their sensory characteristics."},
+{q:"Which set lists common roast levels?",o:["Light, medium and dark","Wet, dry and cold","Fine, medium and coarse","Single, double and triple"],a:0,e:"Light, medium and dark are commonly used roast-level descriptions."},
+{q:"What does espresso machine calibration mean?",o:["Adjusting machine and grinder settings to achieve a consistent espresso","Cleaning the outside of the machine only","Changing the cup colour","Adding syrup to espresso"],a:0,e:"Calibration means adjusting variables such as grind, dose, yield and time to achieve the target extraction."},
+{q:"What is a commonly used starting brew ratio for a traditional espresso?",o:["1:2 coffee dose to espresso yield","1:10 coffee dose to espresso yield","1:20 coffee dose to espresso yield","1:30 coffee dose to espresso yield"],a:0,e:"A 1:2 dose-to-yield ratio is a common starting point; recipes vary by coffee and taste."},
+{q:"What is a suitable target range for milk when steaming for a hot milk coffee?",o:["About 55–65°C","About 20–25°C","About 90–100°C","About 5–10°C"],a:0,e:"Around 55–65°C is a common service target. Avoid overheating the milk."},
+{q:"Which set contains essential barista tools?",o:["Tamper, grinder, scale, milk jug and thermometer","Spatula, frying pan and oven tray","Knife, chopping board and saucepan","Whisk, pressure cooker and sieve"],a:0,e:"These are common tools for espresso preparation and milk steaming."},
+{q:"What grind size is generally used for espresso?",o:["Fine","Very coarse","Large flakes","Whole beans"],a:0,e:"Espresso generally uses a fine grind, adjusted to control shot time and taste."},
+{q:"Which equipment is commonly used for manual brewing?",o:["Pour-over dripper, filter, kettle, scale and server","Espresso portafilter only","Milk pitcher and steam wand only","Deep fryer and saucepan"],a:0,e:"Manual pour-over brewing commonly uses a dripper, filter, kettle, scale and server."},
+{q:"If using a 1:15 brew ratio, how much coffee is needed for 300 g of water?",o:["20 g","10 g","30 g","45 g"],a:0,e:"300 ÷ 15 = 20 g of coffee."},
+{q:"At a 1:15 brew ratio, how much water is needed for 20 g of coffee?",o:["300 g","150 g","200 g","450 g"],a:0,e:"20 × 15 = 300 g of water."},
+{q:"What is a common starting water-temperature range for manual filter brewing?",o:["About 90–96°C","About 40–45°C","About 10–15°C","At boiling point only, always"],a:0,e:"Around 90–96°C is a common starting range; coffee and roast may call for adjustments."},
+{q:"What does brewing mean?",o:["Extracting soluble compounds from ground coffee using water","Roasting green coffee beans","Removing coffee cherry skin","Steaming milk"],a:0,e:"Brewing is the extraction of flavour compounds from ground coffee into water."},
+{q:"What is a common starting temperature for espresso machine brew water?",o:["About 90–ด96°C","About 50–55°C","About 20–25°C","About 110–120°C"],a:0,e:"A common espresso brew-water starting range is roughly 90–96°C; exact settings depend on the coffee."},
+{q:"What is a common pump pressure target during espresso extraction?",o:["About 9 bar","About 2 bar","About 15 bar at the coffee puck","About 20 bar"],a:0,e:"Around 9 bar at the puck is a common espresso target; machine gauges and pressure profiles can vary."},
+{q:"Which group contains key espresso calibration variables?",o:["Dose, grind size, yield, extraction time and water temperature","Cup colour, table height and spoon size","Milk jug colour and apron size","Room lighting and music volume"],a:0,e:"Dose, grind, yield, time and temperature are important variables for dialing in espresso."},
+{q:"Which set describes common espresso shot styles?",o:["Ristretto, normale and lungo","Latte, cappuccino and mocha","Washed, natural and honey","Light, medium and dark"],a:0,e:"Ristretto, normale (standard) and lungo are common espresso shot styles."}
+];
+let current=0,answers=Array(questions.length).fill(null),submitted=false,finalData=null;
+document.getElementById("date").value=new Date().toISOString().slice(0,10);
+function startExam(){if(!document.getElementById("student").value.trim()||!document.getElementById("batch").value.trim()){alert("Please enter student name and batch.");return}document.getElementById("intro").classList.add("hidden");document.getElementById("exam").classList.remove("hidden");render()}
+function render(){let q=questions[current];document.getElementById("counter").textContent=`Question ${current+1} of ${questions.length}`;document.getElementById("answered").textContent=`${answers.filter(x=>x!==null).length} answered`;document.getElementById("bar").style.width=`${(current+1)/questions.length*100}%`;document.getElementById("qtext").textContent=q.q;document.getElementById("options").innerHTML=q.o.map((v,i)=>`<label class="option"><input type="radio" name="answer" value="${i}" ${answers[current]===i?"checked":""} onchange="choose(${i})"><span>${String.fromCharCode(65+i)}. ${v}</span></label>`).join("");document.getElementById("prev").disabled=current===0;document.getElementById("prev").style.opacity=current===0?".45":"1";document.getElementById("next").textContent=current===questions.length-1?"Review answers":"Next"}
+function choose(i){answers[current]=i;document.getElementById("answered").textContent=`${answers.filter(x=>x!==null).length} answered`}
+function move(d){if(d===1&&current===questions.length-1){let unanswered=answers.filter(x=>x===null).length;alert(unanswered?`${unanswered} question(s) are unanswered. You can submit or go back to answer them.`:"All questions answered. You can submit your examination.");return}current=Math.max(0,Math.min(questions.length-1,current+d));render()}
+function submitExam(){if(submitted)return;let unanswered=answers.filter(x=>x===null).length;if(unanswered&&!confirm(`${unanswered} question(s) are unanswered. Submit anyway?`))return;if(!confirm("Are you sure you want to submit your examination? You cannot change answers afterwards."))return;submitted=true;let correct=answers.reduce((n,a,i)=>n+(a===questions[i].a?1:0),0),wrong=answers.filter((a,i)=>a!==null&&a!==questions[i].a).length;finalData={name:document.getElementById("student").value.trim(),batch:document.getElementById("batch").value.trim(),date:document.getElementById("date").value,correct,wrong,unanswered,marks:correct*2,total:40,answers:[...answers]};document.getElementById("exam").classList.add("hidden");document.getElementById("result").classList.remove("hidden");document.getElementById("review").classList.remove("hidden");document.getElementById("studentResult").textContent=`${finalData.name} · ${finalData.batch} · ${finalData.date}`;document.getElementById("score").textContent=`${finalData.marks} / 40`;let passed=finalData.marks>=24;document.getElementById("status").textContent=passed?"PASS":"NEEDS IMPROVEMENT";document.getElementById("status").className=passed?"pass":"fail";document.getElementById("resultNote").textContent=passed?"You have achieved the passing mark (60%).":"Passing mark is 24 out of 40 (60%). Please review the answers and practise again.";document.getElementById("correctPill").textContent=`Correct: ${correct}`;document.getElementById("wrongPill").textContent=`Incorrect: ${wrong}`;document.getElementById("unansweredPill").textContent=`Unanswered: ${unanswered}`;document.getElementById("reviewList").innerHTML=questions.map((q,i)=>{let ok=answers[i]===q.a;return `<div class="reviewitem"><b>${i+1}. ${q.q}</b><p class="${ok?"correct":"wrong"}">${answers[i]===null?"Not answered":(ok?"Correct: ":"Your answer: ")+q.o[answers[i]]}</p>${!ok?`<p class="correct">Correct answer: ${q.o[q.a]}</p>`:""}<p class="small">${q.e}</p></div>`}).join("");window.scrollTo(0,0)}
+function downloadResult(){if(!finalData)return;let lines=["REMAKERRS TRAINING CENTER - BARISTA EXAM RESULT",`Name: ${finalData.name}`,`Batch: ${finalData.batch}`,`Date: ${finalData.date}`,`Score: ${finalData.marks}/40`,`Correct: ${finalData.correct}`,`Incorrect: ${finalData.wrong}`,`Unanswered: ${finalData.unanswered}`,`Result: ${finalData.marks>=24?"PASS":"NEEDS IMPROVEMENT"}`];let blob=new Blob([lines.join("\n")],{type:"text/plain"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="barista-exam-result.txt";a.click();URL.revokeObjectURL(a.href)}
+</script>
+</body>
+</html>
